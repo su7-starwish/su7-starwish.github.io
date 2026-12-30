@@ -56,6 +56,28 @@ body[data-intro-done="false"] #brand{opacity:0}#introMeta{opacity:.66}#introMeta
 @media(max-width:650px){#hero{top:clamp(75px,12vh,120px)}#hero h1{font-size:clamp(37px,10.5vw,57px)}#hero h1.cjk{font-size:clamp(33px,10vw,49px)}#hero h1.long-wish{font-size:clamp(22px,6.5vw,30px)}#hero p{font-size:13px}}
 @media(max-height:500px) and (orientation:landscape){#hero{top:28px}#hero h1,#hero h1.cjk{font-size:35px}#hero h1.long-wish{font-size:23px}#hero p{font-size:11px;margin-top:4px}}
 #credit{max-width:calc(100vw - 20px);font-size:10px;color:#b6b6b6;line-height:1.5}#credit a:hover{text-decoration:underline}@media(max-width:650px){#credit{font-size:9px;left:8px;bottom:4px;max-width:calc(100vw - 16px)}}
+/* Pure presentation mode: only the car, fireworks and personalised greeting. */
+body[data-presentation="true"] #brand,
+body[data-presentation="true"] #full,
+body[data-presentation="true"] #toolbar,
+body[data-presentation="true"] #options,
+body[data-presentation="true"] #notice,
+body[data-presentation="true"] #hint,
+body[data-presentation="true"] #credit,
+body[data-presentation="true"] #status,
+body[data-presentation="true"] #introMeta,
+body[data-presentation="true"] #skipIntro,
+body[data-presentation="true"] #startFullIntro,
+body[data-presentation="true"] #hero .eyebrow{display:none!important}
+:root:fullscreen #brand,:root:fullscreen #full,:root:fullscreen #toolbar,
+:root:fullscreen #options,:root:fullscreen #notice,:root:fullscreen #hint,
+:root:fullscreen #credit,:root:fullscreen #status,:root:fullscreen #introMeta,
+:root:fullscreen #skipIntro,:root:fullscreen #startFullIntro,:root:fullscreen #hero .eyebrow{display:none!important}
+html:-webkit-full-screen #brand,html:-webkit-full-screen #full,html:-webkit-full-screen #toolbar,
+html:-webkit-full-screen #options,html:-webkit-full-screen #notice,html:-webkit-full-screen #hint,
+html:-webkit-full-screen #credit,html:-webkit-full-screen #status,html:-webkit-full-screen #introMeta,
+html:-webkit-full-screen #skipIntro,html:-webkit-full-screen #startFullIntro,html:-webkit-full-screen #hero .eyebrow{display:none!important}
+
 </style></head><body data-intro="true">
 <div id="stage"><canvas id="viewer" aria-label="小米 SU7 三维摄影棚展示，可拖动旋转车辆视角"></canvas></div>
 <canvas id="sky" aria-hidden="true"></canvas><div id="hero"><div class="eyebrow">2027 · HAPPY NEW YEAR</div><h1 id="wishTitle"></h1><p id="wishSub"></p></div><div id="brand">SU7 / CELEBRATION</div>
@@ -86,4 +108,43 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
---><!-- SU7 model by s1657270997 at Sketchfab, CC BY 4.0; mesh data and model AO texture sourced via https://github.com/alphardex/su7-replica; attribution to the original model author and replica project. Studio environment, camera and lighting adapted independently; no music or external runtime resources. --><script>window.__studioAssetRoot="assets/model-d683f8e4ae/";</script><script src="assets/celebration-01c1239f53.js" defer></script></body></html>
+--><!-- SU7 model by s1657270997 at Sketchfab, CC BY 4.0; mesh data and model AO texture sourced via https://github.com/alphardex/su7-replica; attribution to the original model author and replica project. Studio environment, camera and lighting adapted independently; no music or external runtime resources. --><script>window.__studioAssetRoot="assets/model-d683f8e4ae/";</script><script src="assets/celebration-01c1239f53.js" defer></script><script>(function(){
+ const full=document.getElementById('full'),stage=document.getElementById('stage');
+ let pseudo=false,lastCornerTap=0;
+ const active=()=>Boolean(document.fullscreenElement||document.webkitFullscreenElement||pseudo);
+ function sync(){
+  const on=active();
+  document.body.dataset.presentation=String(on);
+  if(on){
+   const panel=document.getElementById('options');if(panel)panel.hidden=true;
+   document.getElementById('customize')?.setAttribute('aria-expanded','false');
+   if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
+   if(document.body.dataset.introPhase==='await-play')document.getElementById('startFullIntro')?.click();
+  }
+  if(pseudo){full.setAttribute('aria-pressed','true');full.setAttribute('title','退出全屏');}
+ }
+ function exit(){
+  if(pseudo){pseudo=false;full.setAttribute('aria-pressed','false');full.setAttribute('title','全屏');sync();window.dispatchEvent(new Event('resize'));return;}
+  const fn=document.exitFullscreen||document.webkitExitFullscreen;if(fn){try{Promise.resolve(fn.call(document)).catch(()=>{});}catch{}}
+ }
+ document.addEventListener('fullscreenchange',sync);
+ document.addEventListener('webkitfullscreenchange',sync);
+ // Fallback presentation mode on mobile browsers that do not support document fullscreen.
+ full.addEventListener('click',e=>{
+  if(!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen){
+   e.stopImmediatePropagation();e.preventDefault();if(pseudo){exit();return;}pseudo=true;sync();window.dispatchEvent(new Event('resize'));
+  }
+ },true);
+ document.addEventListener('keydown',e=>{
+  if(active()&&(e.key==='Escape'||e.key.toLowerCase()==='f')){
+   e.preventDefault();e.stopImmediatePropagation();exit();
+  }
+ },true);
+ // No visual controls in presentation. Double-tap top-right to leave on touch devices.
+ stage.addEventListener('pointerup',e=>{
+  if(!active()||e.clientX<innerWidth-90||e.clientY>90)return;
+  const now=performance.now();if(now-lastCornerTap<450&&lastCornerTap>0){lastCornerTap=0;exit();}else lastCornerTap=now;
+ },true);
+ sync();
+})();
+</script></body></html>
